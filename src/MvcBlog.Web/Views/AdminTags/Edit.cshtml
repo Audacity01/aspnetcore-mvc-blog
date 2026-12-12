@@ -1,0 +1,23 @@
+@model MvcBlog.Web.Models.ViewModels.TagForm
+@{
+    ViewData["Title"] = "Edit tag";
+}
+
+<div class="container py-4 col-lg-6">
+    <h1 class="h3 mb-4">Edit tag</h1>
+    <form method="post" asp-action="Edit" asp-route-id="@Model.Id">
+        <partial name="_TagForm" model="Model" />
+        <button type="submit" class="btn btn-dark">Save changes</button>
+        <a class="btn btn-link" asp-action="List">Cancel</a>
+    </form>
+
+    <form method="post" asp-action="Delete" asp-route-id="@Model.Id" class="mt-4 border-top pt-3"
+          data-confirm="Delete this tag? Posts keep their content but lose the tag.">
+        <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash me-1"></i>Delete tag</button>
+    </form>
+</div>
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,16 @@
+@model int
+@{
+    var (title, message) = Model switch
+    {
+        404 => ("Page not found", "The page you asked for does not exist, or it is not published."),
+        403 => ("Access denied", "You do not have permission to view this page."),
+        _ => ($"Error {Model}", "The request could not be completed."),
+    };
+    ViewData["Title"] = title;
+}
+
+<div class="container py-5">
+    <h1 class="h3">@title</h1>
+    <p>@message</p>
+    <a class="btn btn-dark" asp-controller="Home" asp-action="Index">Back to the blog</a>
+</div>

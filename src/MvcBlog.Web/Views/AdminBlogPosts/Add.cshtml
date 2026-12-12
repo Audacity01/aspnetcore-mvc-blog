@@ -1,0 +1,28 @@
+@model MvcBlog.Web.Models.ViewModels.BlogPostForm
+@{
+    ViewData["Title"] = "New post";
+}
+
+<div class="container py-4">
+    <h1 class="h3 mb-4">New post</h1>
+    <form method="post" asp-action="Add" id="post-form">
+        <partial name="_PostForm" model="Model" />
+        <div class="mt-4">
+            <button type="submit" class="btn btn-dark">Create post</button>
+            <a class="btn btn-link" asp-action="List">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Head
+{
+    <partial name="_EditorAssets" />
+}
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"
+            integrity="sha384-utBUCeG4SYaCm4m7GQZYr8Hy8Fpy3V4KGjBZaf4WTKOcwhCYpt/0PfeEe3HNlwx8" crossorigin="anonymous"></script>
+    <script src="~/js/post-editor.js" asp-append-version="true"></script>
+}

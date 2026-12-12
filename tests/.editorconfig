@@ -1,0 +1,9 @@
+[*.cs]
+# Test names read as sentences: Upload_rejects_an_svg_file.
+dotnet_diagnostic.CA1707.severity = none
+# Test classes and fixtures are public so xUnit can discover them.
+dotnet_diagnostic.CA1515.severity = none
+# Literal URLs are the point of the HTTP tests.
+dotnet_diagnostic.CA2234.severity = none
+dotnet_diagnostic.CA1054.severity = none
+dotnet_diagnostic.CA1056.severity = none

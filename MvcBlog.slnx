@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MvcBlog.Web/MvcBlog.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MvcBlog.Web.IntegrationTests/MvcBlog.Web.IntegrationTests.csproj" />
+    <Project Path="tests/MvcBlog.Web.Tests/MvcBlog.Web.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,33 @@
+@model MvcBlog.Web.Models.ViewModels.BlogPostForm
+@{
+    ViewData["Title"] = "Edit post";
+}
+
+<div class="container py-4">
+    <h1 class="h3 mb-4">Edit post</h1>
+    <form method="post" asp-action="Edit" asp-route-id="@Model.Id" id="post-form">
+        <partial name="_PostForm" model="Model" />
+        <div class="mt-4">
+            <button type="submit" class="btn btn-dark">Save changes</button>
+            <a class="btn btn-link" asp-action="List">Cancel</a>
+        </div>
+    </form>
+
+    <form method="post" asp-action="Delete" asp-route-id="@Model.Id" class="mt-4 border-top pt-3"
+          data-confirm="Delete this post, its comments and its likes?">
+        <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash me-1"></i>Delete post</button>
+    </form>
+</div>
+
+@section Head
+{
+    <partial name="_EditorAssets" />
+}
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"
+            integrity="sha384-utBUCeG4SYaCm4m7GQZYr8Hy8Fpy3V4KGjBZaf4WTKOcwhCYpt/0PfeEe3HNlwx8" crossorigin="anonymous"></script>
+    <script src="~/js/post-editor.js" asp-append-version="true"></script>
+}

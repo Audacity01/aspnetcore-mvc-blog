@@ -1,0 +1,76 @@
+html {
+    font-size: 15px;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+.btn:focus-visible,
+.form-control:focus,
+.form-check-input:focus,
+.form-select:focus {
+    box-shadow: 0 0 0 0.1rem #fff, 0 0 0 0.25rem #258cfb;
+}
+
+.post-card-image {
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+}
+
+.featured-preview {
+    max-width: 320px;
+}
+
+/* Quill sets the container to height: 100%, which inside a Bootstrap flex row overflows onto the next field. */
+.post-editor.ql-container {
+    height: auto;
+    min-height: 18rem;
+    font-size: 1rem;
+}
+
+/* Post body: HTML produced by the Quill editor, rendered outside the editor. */
+.post-content {
+    font-size: 1.1rem;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.post-content img {
+    max-width: 100%;
+    height: auto;
+}
+
+.post-content blockquote {
+    border-left: 4px solid #dee2e6;
+    padding-left: 1rem;
+    color: #6c757d;
+}
+
+.post-content pre {
+    background: #f6f8fa;
+    border-radius: 0.375rem;
+    padding: 0.75rem 1rem;
+}
+
+.post-content .ql-align-center {
+    text-align: center;
+}
+
+.post-content .ql-align-right {
+    text-align: right;
+}
+
+.post-content .ql-align-justify {
+    text-align: justify;
+}
+
+.post-content .ql-indent-1 {
+    padding-left: 3em;
+}
+
+.post-content .ql-indent-2 {
+    padding-left: 6em;
+}

@@ -1,0 +1,14 @@
+**/bin/
+**/obj/
+**/TestResults/
+**/App_Data/
+.git/
+.github/
+.vs/
+.vscode/
+.idea/
+.env
+docs/
+infra/
+tests/
+*.md

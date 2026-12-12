@@ -1,0 +1,18 @@
+@model MvcBlog.Web.Models.ViewModels.TagForm
+@{
+    ViewData["Title"] = "New tag";
+}
+
+<div class="container py-4 col-lg-6">
+    <h1 class="h3 mb-4">New tag</h1>
+    <form method="post" asp-action="Add">
+        <partial name="_TagForm" model="Model" />
+        <button type="submit" class="btn btn-dark">Create tag</button>
+        <a class="btn btn-link" asp-action="List">Cancel</a>
+    </form>
+</div>
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+}

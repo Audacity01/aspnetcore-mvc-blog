@@ -1,0 +1,86 @@
+@model MvcBlog.Web.Models.ViewModels.BlogDetailsViewModel
+@{
+    var post = Model.Post;
+    ViewData["Title"] = post.PageTitle;
+    var isSignedIn = User.Identity?.IsAuthenticated == true;
+}
+
+<article class="container py-5 col-lg-8">
+    @if (!post.Visible)
+    {
+        <div class="alert alert-warning">This post is hidden. Only admins can see it.</div>
+    }
+
+    <h1 class="display-6 fw-bold mb-2">@post.Heading</h1>
+    <div class="d-flex flex-wrap justify-content-between text-muted mb-3">
+        <span>@post.Author</span>
+        <time datetime="@post.PublishedDate.ToString("yyyy-MM-dd")">@post.PublishedDate.ToString("d MMMM yyyy")</time>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+        @foreach (var tag in post.Tags)
+        {
+            <span class="badge text-bg-secondary">@tag.DisplayName</span>
+        }
+        <span class="ms-auto">
+            @if (isSignedIn && post.Visible)
+            {
+                <button type="button" id="likeButton" class="btn btn-sm btn-outline-dark"
+                        data-url="/api/posts/@post.Id/likes" aria-pressed="@(Model.Liked ? "true" : "false")">
+                    <i class="bi @(Model.Liked ? "bi-hand-thumbs-up-fill" : "bi-hand-thumbs-up")"></i>
+                    <span class="like-label">@(Model.Liked ? "Liked" : "Like")</span>
+                </button>
+            }
+            <span class="text-muted small ms-1"><span id="totalLikes">@Model.TotalLikes</span> <span id="likesLabel">@(Model.TotalLikes == 1 ? "like" : "likes")</span></span>
+        </span>
+    </div>
+
+    @if (!string.IsNullOrEmpty(post.FeaturedImageUrl))
+    {
+        <img src="@post.FeaturedImageUrl" alt="" class="img-fluid rounded mb-4 w-100" />
+    }
+
+    @* Content is sanitized with HtmlSanitizer before it is saved, so it is safe to render as HTML. *@
+    <div class="post-content mb-5">@Html.Raw(post.Content)</div>
+
+    <section aria-labelledby="comments-heading">
+        <h2 id="comments-heading" class="h4 mb-3">Comments (@Model.Comments.Count)</h2>
+
+        @if (isSignedIn)
+        {
+            <form method="post" asp-action="AddComment" asp-route-urlHandle="@post.UrlHandle" class="mb-4">
+                <div class="mb-2">
+                    <label asp-for="NewComment.Description" class="form-label visually-hidden"></label>
+                    <textarea asp-for="NewComment.Description" class="form-control" rows="3" placeholder="Add a comment"></textarea>
+                    <span asp-validation-for="NewComment.Description" class="text-danger small"></span>
+                </div>
+                <button type="submit" class="btn btn-dark btn-sm">Post comment</button>
+            </form>
+        }
+        else
+        {
+            <p class="text-muted">
+                <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path">Log in</a> to comment or like this post.
+            </p>
+        }
+
+        @foreach (var comment in Model.Comments)
+        {
+            <div class="card mb-2">
+                <div class="card-body py-2">
+                    <p class="mb-1">@comment.Description</p>
+                    <div class="d-flex justify-content-between text-muted small">
+                        <span>@comment.Username</span>
+                        <time datetime="@comment.DateAdded.ToString("O")">@comment.DateAdded.ToString("d MMM yyyy")</time>
+                    </div>
+                </div>
+            </div>
+        }
+    </section>
+</article>
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/likes.js" asp-append-version="true"></script>
+}

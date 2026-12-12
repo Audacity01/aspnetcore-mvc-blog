@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/MvcBlog.Web/MvcBlog.Web.csproj" />
+  </ItemGroup>
+
+</Project>

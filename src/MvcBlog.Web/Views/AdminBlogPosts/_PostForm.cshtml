@@ -1,0 +1,72 @@
+@model MvcBlog.Web.Models.ViewModels.BlogPostForm
+@inject Microsoft.Extensions.Options.IOptions<MvcBlog.Web.Configuration.StorageOptions> StorageOptions
+
+<div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Heading" class="form-label"></label>
+        <input asp-for="Heading" class="form-control" />
+        <span asp-validation-for="Heading" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="PageTitle" class="form-label"></label>
+        <input asp-for="PageTitle" class="form-control" />
+        <span asp-validation-for="PageTitle" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12">
+        <label class="form-label" for="editor">Content</label>
+        <input type="hidden" asp-for="Content" />
+        <div id="editor" class="bg-white post-editor"></div>
+        <span asp-validation-for="Content" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="ShortDescription" class="form-label"></label>
+        <textarea asp-for="ShortDescription" class="form-control" rows="2"></textarea>
+        <span asp-validation-for="ShortDescription" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label class="form-label" for="featuredImageUpload">Featured image</label>
+        <input type="file" id="featuredImageUpload" class="form-control" accept="image/jpeg,image/png,image/gif,image/webp" />
+        <div class="form-text">JPEG, PNG, GIF or WebP, up to @MvcBlog.Web.Storage.ImageUploadValidator.FormatSize(StorageOptions.Value.MaxUploadBytes).</div>
+        <div id="uploadError" class="text-danger small" role="alert"></div>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="FeaturedImageUrl" class="form-label"></label>
+        <input asp-for="FeaturedImageUrl" class="form-control" placeholder="Filled in by the upload, or an https:// URL" />
+        <span asp-validation-for="FeaturedImageUrl" class="text-danger small"></span>
+        <img id="featuredImagePreview" src="@Model.FeaturedImageUrl" alt="" class="mt-2 img-thumbnail featured-preview"
+             hidden="@string.IsNullOrEmpty(Model.FeaturedImageUrl)" />
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="UrlHandle" class="form-label"></label>
+        <input asp-for="UrlHandle" class="form-control" placeholder="my-first-post" />
+        <span asp-validation-for="UrlHandle" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="PublishedDate" class="form-label"></label>
+        <input asp-for="PublishedDate" class="form-control" />
+        <span asp-validation-for="PublishedDate" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Author" class="form-label"></label>
+        <input asp-for="Author" class="form-control" />
+        <span asp-validation-for="Author" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-8">
+        <label asp-for="SelectedTagIds" class="form-label"></label>
+        <select asp-for="SelectedTagIds" asp-items="Model.AvailableTags" class="form-select" size="5"></select>
+        <div class="form-text">Hold Ctrl (or Cmd) to pick several.</div>
+        <span asp-validation-for="SelectedTagIds" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4 d-flex align-items-center">
+        <div class="form-check">
+            <input asp-for="Visible" class="form-check-input" />
+            <label asp-for="Visible" class="form-check-label"></label>
+        </div>
+    </div>
+</div>

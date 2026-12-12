@@ -1,0 +1,156 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+# An explicit bash shell runs with -o pipefail, so a failing command before "| tee" fails the step.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build-test:
+    name: Build, test and scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Fail if build output is tracked
+        run: |
+          if git ls-files | grep -E '(^|/)(bin|obj|TestResults)/'; then
+            echo "::error::Build output is committed to the repository."
+            exit 1
+          fi
+
+      - name: Restore
+        run: dotnet restore MvcBlog.slnx
+
+      - name: Check formatting and code style
+        run: dotnet format MvcBlog.slnx --verify-no-changes --no-restore
+
+      - name: Build (warnings are errors)
+        run: dotnet build MvcBlog.slnx --configuration Release --no-restore
+
+      - name: Fail on vulnerable packages
+        run: |
+          dotnet list MvcBlog.slnx package --vulnerable --include-transitive | tee vulnerable.txt
+          if grep -q -i "has the following vulnerable packages" vulnerable.txt; then
+            echo "::error::Known-vulnerable NuGet packages found."
+            exit 1
+          fi
+
+      # The integration tests start SQL Server 2022 with Testcontainers (Docker is preinstalled on the runner).
+      - name: Test with coverage
+        run: >
+          dotnet test --solution MvcBlog.slnx --configuration Release --no-build
+          --coverlet --coverlet-output-format cobertura
+          --coverlet-include "[MvcBlog.Web]*"
+          --coverlet-exclude-by-file "**/Migrations/**/*.cs"
+          --results-directory "${{ github.workspace }}/TestResults"
+
+      - name: Coverage report
+        if: ${{ !cancelled() }}
+        uses: danielpalme/ReportGenerator-GitHub-Action@5
+        with:
+          reports: TestResults/**/coverage.cobertura*.xml
+          targetdir: coverage
+          reporttypes: MarkdownSummaryGithub;Cobertura
+          filefilters: -**/obj/**
+
+      - name: Coverage summary
+        if: ${{ !cancelled() }}
+        run: cat coverage/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload coverage
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: coverage/
+          retention-days: 14
+
+  bicep:
+    name: Bicep build and lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      # Offline checks only: no Azure login and no deployment. Diagnostics go to stderr, which is kept in
+      # bicep.txt so that warnings fail the job too (as compiler warnings do for the C# code).
+      - name: Install Bicep
+        run: az bicep install
+
+      - name: Build
+        run: az bicep build --file infra/main.bicep --stdout 2>&1 >/dev/null | tee bicep.txt
+
+      - name: Lint
+        run: az bicep lint --file infra/main.bicep 2>&1 | tee -a bicep.txt
+
+      - name: Build parameters
+        run: az bicep build-params --file infra/main.bicepparam --stdout 2>&1 >/dev/null | tee -a bicep.txt
+
+      - name: Fail on warnings
+        run: |
+          if grep -E '\) : Warning ' bicep.txt; then
+            echo "::error::Bicep reported warnings."
+            exit 1
+          fi
+
+  container:
+    name: Container smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Create a throwaway .env
+        run: |
+          {
+            echo "MSSQL_SA_PASSWORD=Ci1!$(openssl rand -hex 16)"
+            echo "SUPERADMIN_EMAIL=admin@example.com"
+            echo "SUPERADMIN_PASSWORD=Ci1!$(openssl rand -hex 16)"
+          } > .env
+
+      - name: Start the compose stack
+        run: docker compose up --build --detach --wait
+
+      - name: Wait for readiness and load the home page
+        run: |
+          for _ in $(seq 1 30); do
+            if curl --fail --silent http://localhost:8080/health/ready; then
+              echo
+              curl --fail --silent http://localhost:8080/ | grep -q "MVC Blog"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::The app did not become ready."
+          docker compose logs web
+          exit 1
+
+      - name: Check the app runs as a non-root user
+        run: test "$(docker compose exec -T web id -u)" != "0"
+
+      - name: Stop the stack
+        if: ${{ always() }}
+        run: docker compose down --volumes

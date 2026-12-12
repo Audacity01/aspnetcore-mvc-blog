@@ -1,0 +1,58 @@
+@model IReadOnlyList<MvcBlog.Web.Models.Domain.BlogPost>
+@{
+    ViewData["Title"] = "Posts";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Posts</h1>
+        <a class="btn btn-dark" asp-action="Add"><i class="bi bi-plus-lg me-1"></i>New post</a>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <p class="text-muted">No posts yet.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Heading</th>
+                        <th scope="col">Published</th>
+                        <th scope="col">Tags</th>
+                        <th scope="col">Status</th>
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var post in Model)
+                    {
+                        <tr>
+                            <td><a asp-controller="Blogs" asp-action="Index" asp-route-urlHandle="@post.UrlHandle">@post.Heading</a></td>
+                            <td>@post.PublishedDate.ToString("yyyy-MM-dd")</td>
+                            <td>
+                                @foreach (var tag in post.Tags)
+                                {
+                                    <span class="badge text-bg-secondary me-1">@tag.DisplayName</span>
+                                }
+                            </td>
+                            <td>
+                                @if (post.Visible)
+                                {
+                                    <span class="badge text-bg-success">Visible</span>
+                                }
+                                else
+                                {
+                                    <span class="badge text-bg-warning">Hidden</span>
+                                }
+                            </td>
+                            <td class="text-end"><a class="btn btn-sm btn-outline-dark" asp-action="Edit" asp-route-id="@post.Id">Edit</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
